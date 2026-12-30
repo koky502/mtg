@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Publicidad MTG System - Prototipo 5</title>
+<title>Publicidad MTG System - Prototipo 6</title>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
@@ -79,7 +79,7 @@ body {
     object-fit: contain;
 
     filter: drop-shadow(
-        0 6px 9px rgba(0,0,0,0.55)
+        0 5px 8px rgba(0,0,0,0.45)
     );
 }
 
@@ -97,7 +97,7 @@ body {
     position: relative;
     z-index: 3;
 
-    margin-top: -14px;
+    margin-top: -15px;
     text-align: center;
 }
 
@@ -111,11 +111,6 @@ body {
     text-align: center;
     overflow-wrap: anywhere;
 }
-
-/*
-   La capa inferior se genera mediante
-   ::before y contiene el contorno y relieve.
-*/
 
 .texto-3d::before {
     content: attr(data-text);
@@ -132,11 +127,6 @@ body {
     pointer-events: none;
 }
 
-/*
-   La capa superior contiene el relleno.
-   No utiliza contornos.
-*/
-
 .texto-3d .relleno {
     position: relative;
     z-index: 1;
@@ -144,26 +134,25 @@ body {
 }
 
 /* =========================================
-   TÍTULO SUPERIOR
+   NOMBRE DEL PATROCINADOR
    ========================================= */
 
 .titulo-text {
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 900;
 
     text-transform: uppercase;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.5px;
     line-height: 1.08;
 }
 
 .titulo-text::before {
-    -webkit-text-stroke: 2.5px #153D88;
+    -webkit-text-stroke: 2px #123A86;
 
     text-shadow:
-        1px 1px 0 #153D88,
-        2px 2px 0 #153D88,
-        3px 3px 0 #071D48,
-        4px 5px 4px rgba(0,0,0,0.65);
+        1px 1px 0 #123A86,
+        2px 2px 0 #071C45,
+        3px 4px 4px rgba(0,0,0,0.55);
 }
 
 .titulo-text .relleno {
@@ -171,11 +160,12 @@ body {
     -webkit-text-fill-color: #FFFFFF;
 
     text-shadow:
-        0 1px 0 rgba(255,255,255,0.4);
+        0 1px 0 rgba(255,255,255,0.35);
 }
 
 /* =========================================
-   DESCRIPCIÓN PRINCIPAL
+   MENSAJE PRINCIPAL
+   DORADO CON RELIEVE 3D
    ========================================= */
 
 .descripcion-text {
@@ -186,18 +176,17 @@ body {
     letter-spacing: -0.8px;
     line-height: 1.05;
 
-    margin-top: 0;
+    margin-top: -1px;
 }
 
 .descripcion-text::before {
-    -webkit-text-stroke: 3px #123A86;
+    -webkit-text-stroke: 2px #123A86;
 
     text-shadow:
-        1px 1px 0 #F18A00,
-        2px 2px 0 #C46B00,
-        3px 3px 0 #123A86,
-        4px 4px 0 #08265D,
-        5px 6px 5px rgba(0,0,0,0.65);
+        1px 1px 0 #D98A00,
+        2px 2px 0 #123A86,
+        3px 3px 0 #071C45,
+        4px 5px 4px rgba(0,0,0,0.55);
 }
 
 .descripcion-text .relleno {
@@ -205,11 +194,10 @@ body {
 
     background: linear-gradient(
         180deg,
-        #FFF8B3 0%,
-        #FFE84D 25%,
-        #FFC400 50%,
-        #F18A00 80%,
-        #D16A00 100%
+        #FFF3A0 0%,
+        #FFE84D 28%,
+        #FFD52A 55%,
+        #E6A000 100%
     );
 
     -webkit-background-clip: text;
@@ -217,7 +205,6 @@ body {
 
     -webkit-text-fill-color: transparent;
 
-    /* SIN CONTORNO EN LA CAPA SUPERIOR */
     -webkit-text-stroke: 0;
 }
 
@@ -232,15 +219,15 @@ body {
     background: linear-gradient(
         180deg,
         #FFF6B4 0%,
-        #FFE47B 18%,
-        #F4BE2B 48%,
-        #D99516 78%,
+        #FFE47B 20%,
+        #F4BE2B 52%,
+        #D99516 82%,
         #A9690C 100%
     );
 
     color: #241500;
 
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 900;
     line-height: 1.15;
 
@@ -253,12 +240,12 @@ body {
     border-top: 1px solid #FFF5BD;
 
     text-shadow:
-        0 1px 0 rgba(255,255,255,0.65),
-        1px 2px 1px rgba(0,0,0,0.25);
+        0 1px 0 rgba(255,255,255,0.5),
+        0 2px 2px rgba(0,0,0,0.2);
 
     box-shadow:
         0 3px 0 #8C570C,
-        0 5px 8px rgba(0,0,0,0.5);
+        0 5px 8px rgba(0,0,0,0.45);
 
     overflow-wrap: anywhere;
 }
@@ -281,7 +268,7 @@ body {
 
     color: #FFFFFF;
 
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     line-height: 1.15;
 
@@ -293,12 +280,11 @@ body {
     margin-top: -2px;
 
     text-shadow:
-        0 1px 1px #000000,
-        0 2px 2px rgba(0,0,0,0.8);
+        0 1px 1px rgba(0,0,0,0.8);
 
     box-shadow:
         0 3px 0 #071C45,
-        0 5px 8px rgba(0,0,0,0.5);
+        0 5px 8px rgba(0,0,0,0.45);
 
     overflow-wrap: anywhere;
 }
@@ -327,7 +313,6 @@ body {
     <!-- TEXTOS PERSONALIZABLES -->
     <div class="text-block">
 
-        <!-- TÍTULO SUPERIOR -->
         <div
             id="titulo"
             class="texto-3d titulo-text"
@@ -336,7 +321,6 @@ body {
             <span class="relleno"></span>
         </div>
 
-        <!-- DESCRIPCIÓN PRINCIPAL -->
         <div
             id="descripcion"
             class="texto-3d descripcion-text"
@@ -345,17 +329,9 @@ body {
             <span class="relleno"></span>
         </div>
 
-        <!-- CINTA DORADA -->
-        <div
-            id="rotulo1"
-            class="rotulo1-text"
-        ></div>
+        <div id="rotulo1" class="rotulo1-text"></div>
 
-        <!-- CINTA AZUL -->
-        <div
-            id="rotulo2"
-            class="rotulo2-text"
-        ></div>
+        <div id="rotulo2" class="rotulo2-text"></div>
 
     </div>
 
@@ -539,7 +515,7 @@ function ejecutarCicloVisual() {
     rotulo1.textContent = item.rotulo1;
     rotulo2.textContent = item.rotulo2;
 
-    // MOSTRAR TARJETA
+    // MOSTRAR PUBLICIDAD
 
     function mostrar() {
 
