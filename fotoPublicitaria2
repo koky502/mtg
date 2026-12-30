@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patrocinadores MTG System</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        overflow: hidden;
+    }
+
+    /* CONTENEDOR DEL LOGOTIPO */
+    #widget-container {
+        position: absolute;
+        bottom: 25px;
+        left: 25px;
+
+        opacity: 0;
+        transform: translateY(30px) scale(0.9);
+
+        transition:
+            opacity 0.6s ease,
+            transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+
+        pointer-events: none;
+    }
+
+    /* ANIMACIÓN DE ENTRADA */
+    #widget-container.visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    /* IMAGEN DEL PATROCINADOR */
+    #logo-patrocinador {
+        display: block;
+
+        width: auto;
+        height: auto;
+
+        max-width: 350px;
+        max-height: 250px;
+
+        object-fit: contain;
+
+        filter: drop-shadow(
+            0 5px 10px rgba(0,0,0,0.45)
+        );
+    }
+</style>
+</head>
+
+<body>
+
+<div id="widget-container">
+    <img id="logo-patrocinador" alt="Patrocinador">
+</div>
+
+<script>
+    // GOOGLE SHEETS ORIGINAL DE MTG SYSTEM
+    const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTtxIX6cZO_YWTxd2X0ElxK59rl1lCE7bjLzlO21aBzoXZFrMC2Vd3Yin8AolkYFKK0zKPRhA7dF0Rn/pub?output=csv";
+
+    let listaRegistros = [];
+    let indiceActual = 0;
+    let estaMostrando = false;
+
+    // CONFIGURACIÓN DE TIEMPOS
+    const TIEMPO_VISIBLE = 13000;
+    const TIEMPO_CICLO = 60000;
+    const TIEMPO_ACTUALIZACION = 120000;
+    const TIEMPO_TRANSICION = 600;
+
+    // LEER REGISTROS CSV
+    function parseCSV(text) {
+        const lines = text.replace(/\r/g, "").split("\n");
+        const result = [];
+
+        if (lines.length === 0) return result;
+
+        const headers = lines[0]
+            .split(",")
+            .map(h => h.trim().toLowerCase());
+
+        const fotoIdx = headers.indexOf("foto") !== -1
+            ? headers.indexOf("foto")
+            : 4;
+
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+
+            if (!line) continue;
+
+            const currentline = line.split(
+                /,(?=(?:(?:[^"]*"){2})*[^"]*$)/
+            );
+
+            let foto = currentline[fotoIdx]
+                ? currentline[fotoIdx]
+                    .replace(/^"+|"+$/g, "")
+                    .replace(/""/g, '"')
+                    .trim()
+                : "";
+
+            if (foto) {
+                result.push({ foto });
+            }
+        }
+
+        return result;
+    }
+
+    // ACTUALIZAR DATOS DESDE GOOGLE SHEETS
+    async function cargarDatos() {
+        try {
+            const response = await fetch(
+                `${csvUrl}&nocache=${Date.now()}`
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Error HTTP: " + response.status
+                );
+            }
+
+            const dataText = await response.text();
+            const nuevosDatos = parseCSV(dataText);
+
+            if (nuevosDatos.length > 0) {
+                listaRegistros = nuevosDatos;
+                indiceActual %= listaRegistros.length;
+            }
+
+        } catch (error) {
+            console.error(
+                "Error cargando patrocinadores:",
+                error
+            );
+        }
+    }
+
+    // MOSTRAR UN PATROCINADOR
+    function ejecutarCicloVisual() {
+        if (
+            listaRegistros.length === 0 ||
+            estaMostrando
+        ) {
+            return;
+        }
+
+        estaMostrando = true;
+
+        const container = document.getElementById(
+            "widget-container"
+        );
+
+        const logo = document.getElementById(
+            "logo-patrocinador"
+        );
+
+        const itemActual = listaRegistros[indiceActual];
+
+        // OCULTAR ANTES DE CAMBIAR IMAGEN
+        container.classList.remove("visible");
+
+        // PRECARGAR EL LOGOTIPO
+        const imagenTemporal = new Image();
+
+        imagenTemporal.onload = function() {
+            logo.src = itemActual.foto;
+
+            // MOSTRAR LOGOTIPO
+            container.classList.add("visible");
+
+            // OCULTAR DESPUÉS DE 13 SEGUNDOS
+            setTimeout(() => {
+                container.classList.remove("visible");
+            }, TIEMPO_VISIBLE);
+
+            // FINALIZAR CICLO
+            setTimeout(() => {
+                estaMostrando = false;
+            }, TIEMPO_VISIBLE + TIEMPO_TRANSICION);
+        };
+
+        imagenTemporal.onerror = function() {
+            console.error(
+                "No se pudo cargar el logotipo:",
+                itemActual.foto
+            );
+
+            estaMostrando = false;
+        };
+
+        imagenTemporal.src = itemActual.foto;
+
+        // PREPARAR SIGUIENTE REGISTRO
+        indiceActual = (
+            indiceActual + 1
+        ) % listaRegistros.length;
+    }
+
+    // INICIAR SISTEMA
+    async function iniciar() {
+        await cargarDatos();
+
+        if (listaRegistros.length > 0) {
+            ejecutarCicloVisual();
+        }
+
+        // CAMBIAR PATROCINADOR CADA 60 SEGUNDOS
+        setInterval(
+            ejecutarCicloVisual,
+            TIEMPO_CICLO
+        );
+
+        // ACTUALIZAR GOOGLE SHEETS CADA 120 SEGUNDOS
+        setInterval(
+            cargarDatos,
+            TIEMPO_ACTUALIZACION
+        );
+    }
+
+    window.addEventListener("load", iniciar);
+</script>
+
+</body>
+</html>
