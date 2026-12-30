@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Publicidad MTG System - Prototipo 4 Corregido</title>
+<title>Publicidad MTG System - Prototipo 5</title>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
@@ -102,42 +102,83 @@ body {
 }
 
 /* =========================================
+   SISTEMA DE TEXTO EN DOS CAPAS
+   ========================================= */
+
+.texto-3d {
+    position: relative;
+    width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/*
+   La capa inferior se genera mediante
+   ::before y contiene el contorno y relieve.
+*/
+
+.texto-3d::before {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+
+    z-index: 0;
+
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+
+    pointer-events: none;
+}
+
+/*
+   La capa superior contiene el relleno.
+   No utiliza contornos.
+*/
+
+.texto-3d .relleno {
+    position: relative;
+    z-index: 1;
+    display: block;
+}
+
+/* =========================================
    TÍTULO SUPERIOR
-   BLANCO CON CONTORNO AZUL
    ========================================= */
 
 .titulo-text {
-    width: 100%;
-
     font-size: 20px;
     font-weight: 900;
 
     text-transform: uppercase;
     letter-spacing: -0.4px;
     line-height: 1.08;
+}
 
-    color: #FFFFFF;
-
-    -webkit-text-stroke: 1px #153D88;
+.titulo-text::before {
+    -webkit-text-stroke: 2.5px #153D88;
 
     text-shadow:
         1px 1px 0 #153D88,
         2px 2px 0 #153D88,
         3px 3px 0 #071D48,
         4px 5px 4px rgba(0,0,0,0.65);
+}
 
-    overflow-wrap: anywhere;
+.titulo-text .relleno {
+    color: #FFFFFF;
+    -webkit-text-fill-color: #FFFFFF;
+
+    text-shadow:
+        0 1px 0 rgba(255,255,255,0.4);
 }
 
 /* =========================================
    DESCRIPCIÓN PRINCIPAL
-   CORRECCIÓN DE ARTEFACTOS
-   RELIEVE 3D SIN DEGRADADO
    ========================================= */
 
 .descripcion-text {
-    width: 100%;
-
     font-size: 27px;
     font-weight: 900;
 
@@ -146,31 +187,38 @@ body {
     line-height: 1.05;
 
     margin-top: 0;
+}
 
-    /* DORADO SÓLIDO */
-    color: #FFD52A;
+.descripcion-text::before {
+    -webkit-text-stroke: 3px #123A86;
 
-    /* ELIMINAR DEGRADADO RECORTADO */
-    background: none;
-    -webkit-background-clip: border-box;
-    background-clip: border-box;
-    -webkit-text-fill-color: #FFD52A;
-
-    /* CONTORNO AZUL */
-    -webkit-text-stroke: 0.5px #123A86;
-
-    /* SOMBRAS ESCALONADAS PARA RELIEVE */
     text-shadow:
         1px 1px 0 #F18A00,
         2px 2px 0 #C46B00,
         3px 3px 0 #123A86,
         4px 4px 0 #08265D,
         5px 6px 5px rgba(0,0,0,0.65);
+}
 
-    /* SIN FILTROS QUE AFECTEN EL TEXTO */
-    filter: none;
+.descripcion-text .relleno {
+    color: #FFD52A;
 
-    overflow-wrap: anywhere;
+    background: linear-gradient(
+        180deg,
+        #FFF8B3 0%,
+        #FFE84D 25%,
+        #FFC400 50%,
+        #F18A00 80%,
+        #D16A00 100%
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+
+    -webkit-text-fill-color: transparent;
+
+    /* SIN CONTORNO EN LA CAPA SUPERIOR */
+    -webkit-text-stroke: 0;
 }
 
 /* =========================================
@@ -276,16 +324,38 @@ body {
         >
     </div>
 
-    <!-- TEXTOS DE GOOGLE SHEETS -->
+    <!-- TEXTOS PERSONALIZABLES -->
     <div class="text-block">
 
-        <div id="titulo" class="titulo-text"></div>
+        <!-- TÍTULO SUPERIOR -->
+        <div
+            id="titulo"
+            class="texto-3d titulo-text"
+            data-text=""
+        >
+            <span class="relleno"></span>
+        </div>
 
-        <div id="descripcion" class="descripcion-text"></div>
+        <!-- DESCRIPCIÓN PRINCIPAL -->
+        <div
+            id="descripcion"
+            class="texto-3d descripcion-text"
+            data-text=""
+        >
+            <span class="relleno"></span>
+        </div>
 
-        <div id="rotulo1" class="rotulo1-text"></div>
+        <!-- CINTA DORADA -->
+        <div
+            id="rotulo1"
+            class="rotulo1-text"
+        ></div>
 
-        <div id="rotulo2" class="rotulo2-text"></div>
+        <!-- CINTA AZUL -->
+        <div
+            id="rotulo2"
+            class="rotulo2-text"
+        ></div>
 
     </div>
 
@@ -398,6 +468,26 @@ async function cargarDatos() {
 }
 
 // =========================================
+// ACTUALIZAR TEXTO EN DOS CAPAS
+// =========================================
+
+function actualizarTexto3D(id, texto) {
+
+    const elemento = document.getElementById(id);
+
+    elemento.setAttribute(
+        "data-text",
+        texto || ""
+    );
+
+    const relleno = elemento.querySelector(
+        ".relleno"
+    );
+
+    relleno.textContent = texto || "";
+}
+
+// =========================================
 // MOSTRAR PATROCINADOR
 // =========================================
 
@@ -420,14 +510,6 @@ function ejecutarCicloVisual() {
         "logo-patrocinador"
     );
 
-    const titulo = document.getElementById(
-        "titulo"
-    );
-
-    const descripcion = document.getElementById(
-        "descripcion"
-    );
-
     const rotulo1 = document.getElementById(
         "rotulo1"
     );
@@ -440,14 +522,24 @@ function ejecutarCicloVisual() {
 
     container.classList.remove("visible");
 
-    // TEXTOS PERSONALIZABLES
+    // TEXTOS EN DOS CAPAS
 
-    titulo.textContent = item.titulo;
-    descripcion.textContent = item.descripcion;
+    actualizarTexto3D(
+        "titulo",
+        item.titulo
+    );
+
+    actualizarTexto3D(
+        "descripcion",
+        item.descripcion
+    );
+
+    // RÓTULOS
+
     rotulo1.textContent = item.rotulo1;
     rotulo2.textContent = item.rotulo2;
 
-    // MOSTRAR PUBLICIDAD
+    // MOSTRAR TARJETA
 
     function mostrar() {
 
@@ -529,7 +621,7 @@ async function iniciar() {
         TIEMPO_CICLO
     );
 
-    // ACTUALIZAR DATOS CADA 120 SEGUNDOS
+    // ACTUALIZAR GOOGLE SHEETS CADA 120 SEGUNDOS
 
     setInterval(
         cargarDatos,
