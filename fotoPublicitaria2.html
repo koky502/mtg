@@ -3,21 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Patrocinadores MTG System</title>
+<title>Publicidad MTG System</title>
 
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
+
     body {
         margin: 0;
         padding: 0;
         background: transparent;
+        font-family: 'Montserrat', sans-serif;
         overflow: hidden;
+        -webkit-font-smoothing: antialiased;
     }
 
-    /* CONTENEDOR DEL LOGOTIPO */
+    /* CONTENEDOR PRINCIPAL */
     #widget-container {
         position: absolute;
         bottom: 25px;
         left: 25px;
+        display: flex;
+        align-items: flex-end;
 
         opacity: 0;
         transform: translateY(30px) scale(0.9);
@@ -29,27 +35,90 @@
         pointer-events: none;
     }
 
-    /* ANIMACIÓN DE ENTRADA */
     #widget-container.visible {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: none;
     }
 
-    /* IMAGEN DEL PATROCINADOR */
-    #logo-patrocinador {
-        display: block;
-
-        width: auto;
-        height: auto;
-
+    /* IMAGEN PUBLICITARIA */
+    .photo-frame {
+        position: relative;
         max-width: 350px;
         max-height: 250px;
+        flex-shrink: 0;
+        z-index: 2;
+        display: flex;
+        align-items: flex-end;
+    }
 
+    #logo-patrocinador {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 350px;
+        max-height: 250px;
         object-fit: contain;
+        filter: drop-shadow(0 5px 10px rgba(0,0,0,0.45));
+    }
 
-        filter: drop-shadow(
-            0 5px 10px rgba(0,0,0,0.45)
-        );
+    /* BLOQUE DE INFORMACIÓN */
+    .text-block {
+        position: relative;
+        z-index: 1;
+
+        background: rgba(0, 0, 0, 0.88);
+
+        border-top: 2.5px solid #e6ca65;
+        border-bottom: 2.5px solid #e6ca65;
+        border-left: 5px solid #e6ca65;
+        border-right: 5px solid #e6ca65;
+
+        border-radius: 0 10px 10px 0;
+
+        padding: 12px 28px 12px 24px;
+        margin-left: -5px;
+
+        box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+
+        width: max-content;
+        max-width: 1000px;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+    }
+
+    /* TÍTULO SUPERIOR */
+    .titulo-text {
+        color: #FFF3B3;
+        font-size: 19px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        line-height: 1.15;
+        margin-bottom: 3px;
+    }
+
+    /* TEXTO PRINCIPAL */
+    .descripcion-text {
+        color: #E6CA65;
+        font-size: 24px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        line-height: 1.15;
+        margin-bottom: 3px;
+    }
+
+    /* RÓTULOS COMPLEMENTARIOS */
+    .detalle-text {
+        color: #FFF3B3;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        line-height: 1.2;
+    }
+
+    .text-block div:empty {
+        display: none;
     }
 </style>
 </head>
@@ -57,63 +126,72 @@
 <body>
 
 <div id="widget-container">
-    <img id="logo-patrocinador" alt="Patrocinador">
+
+    <div class="photo-frame">
+        <img id="logo-patrocinador" alt="Publicidad MTG">
+    </div>
+
+    <div id="text-block" class="text-block">
+        <div id="titulo" class="titulo-text"></div>
+        <div id="descripcion" class="descripcion-text"></div>
+        <div id="detalle" class="detalle-text"></div>
+    </div>
+
 </div>
 
 <script>
-    // GOOGLE SHEETS ORIGINAL DE MTG SYSTEM
+    // GOOGLE SHEETS ORIGINAL
     const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTtxIX6cZO_YWTxd2X0ElxK59rl1lCE7bjLzlO21aBzoXZFrMC2Vd3Yin8AolkYFKK0zKPRhA7dF0Rn/pub?output=csv";
 
     let listaRegistros = [];
     let indiceActual = 0;
     let estaMostrando = false;
 
-    // CONFIGURACIÓN DE TIEMPOS
+    // TIEMPOS ORIGINALES
     const TIEMPO_VISIBLE = 13000;
     const TIEMPO_CICLO = 60000;
     const TIEMPO_ACTUALIZACION = 120000;
     const TIEMPO_TRANSICION = 600;
 
-    // LEER REGISTROS CSV
+    // ANALIZADOR CSV
     function parseCSV(text) {
         const lines = text.replace(/\r/g, "").split("\n");
         const result = [];
 
-        if (lines.length === 0) return result;
-
-        const headers = lines[0]
-            .split(",")
-            .map(h => h.trim().toLowerCase());
-
-        const fotoIdx = headers.indexOf("foto") !== -1
-            ? headers.indexOf("foto")
-            : 4;
-
         for (let i = 1; i < lines.length; i++) {
             const line = lines[i].trim();
-
             if (!line) continue;
 
-            const currentline = line.split(
+            const campos = line.split(
                 /,(?=(?:(?:[^"]*"){2})*[^"]*$)/
             );
 
-            let foto = currentline[fotoIdx]
-                ? currentline[fotoIdx]
-                    .replace(/^"+|"+$/g, "")
-                    .replace(/""/g, '"')
-                    .trim()
-                : "";
+            const limpiar = valor => (valor || "")
+                .replace(/^"+|"+$/g, "")
+                .replace(/""/g, '"')
+                .trim();
 
-            if (foto) {
-                result.push({ foto });
+            const titulo = limpiar(campos[0]);
+            const descripcion = limpiar(campos[1]);
+            const rotulo1 = limpiar(campos[2]);
+            const rotulo2 = limpiar(campos[3]);
+            const foto = limpiar(campos[4]);
+
+            if (foto || titulo || descripcion) {
+                result.push({
+                    titulo,
+                    descripcion,
+                    rotulo1,
+                    rotulo2,
+                    foto
+                });
             }
         }
 
         return result;
     }
 
-    // ACTUALIZAR DATOS DESDE GOOGLE SHEETS
+    // CARGAR INFORMACIÓN
     async function cargarDatos() {
         try {
             const response = await fetch(
@@ -121,9 +199,7 @@
             );
 
             if (!response.ok) {
-                throw new Error(
-                    "Error HTTP: " + response.status
-                );
+                throw new Error("Error HTTP " + response.status);
             }
 
             const dataText = await response.text();
@@ -135,75 +211,82 @@
             }
 
         } catch (error) {
-            console.error(
-                "Error cargando patrocinadores:",
-                error
-            );
+            console.error("Error cargando datos:", error);
         }
     }
 
-    // MOSTRAR UN PATROCINADOR
+    // MOSTRAR PUBLICIDAD
     function ejecutarCicloVisual() {
-        if (
-            listaRegistros.length === 0 ||
-            estaMostrando
-        ) {
+        if (listaRegistros.length === 0 || estaMostrando) {
             return;
         }
 
         estaMostrando = true;
 
-        const container = document.getElementById(
-            "widget-container"
-        );
+        const container = document.getElementById("widget-container");
+        const logo = document.getElementById("logo-patrocinador");
 
-        const logo = document.getElementById(
-            "logo-patrocinador"
-        );
+        const titulo = document.getElementById("titulo");
+        const descripcion = document.getElementById("descripcion");
+        const detalle = document.getElementById("detalle");
 
-        const itemActual = listaRegistros[indiceActual];
+        const item = listaRegistros[indiceActual];
 
-        // OCULTAR ANTES DE CAMBIAR IMAGEN
         container.classList.remove("visible");
 
-        // PRECARGAR EL LOGOTIPO
-        const imagenTemporal = new Image();
+        // TEXTOS DE GOOGLE SHEETS
+        titulo.textContent = item.titulo;
+        descripcion.textContent = item.descripcion;
 
-        imagenTemporal.onload = function() {
-            logo.src = itemActual.foto;
+        const detalles = [item.rotulo1, item.rotulo2]
+            .filter(Boolean);
 
-            // MOSTRAR LOGOTIPO
+        detalle.textContent = detalles.join(" • ");
+
+        // MOSTRAR TARJETA
+        function mostrar() {
             container.classList.add("visible");
 
-            // OCULTAR DESPUÉS DE 13 SEGUNDOS
             setTimeout(() => {
                 container.classList.remove("visible");
             }, TIEMPO_VISIBLE);
 
-            // FINALIZAR CICLO
             setTimeout(() => {
                 estaMostrando = false;
             }, TIEMPO_VISIBLE + TIEMPO_TRANSICION);
-        };
+        }
 
-        imagenTemporal.onerror = function() {
-            console.error(
-                "No se pudo cargar el logotipo:",
-                itemActual.foto
-            );
+        // CARGAR IMAGEN
+        if (item.foto) {
+            const imagenTemporal = new Image();
 
-            estaMostrando = false;
-        };
+            imagenTemporal.onload = function() {
+                logo.src = item.foto;
+                logo.style.display = "block";
+                mostrar();
+            };
 
-        imagenTemporal.src = itemActual.foto;
+            imagenTemporal.onerror = function() {
+                logo.removeAttribute("src");
+                logo.style.display = "none";
+                mostrar();
+            };
 
-        // PREPARAR SIGUIENTE REGISTRO
+            imagenTemporal.src = item.foto;
+
+        } else {
+            logo.removeAttribute("src");
+            logo.style.display = "none";
+            mostrar();
+        }
+
+        // SIGUIENTE REGISTRO
         indiceActual = (
             indiceActual + 1
         ) % listaRegistros.length;
     }
 
-    // INICIAR SISTEMA
+    // INICIAR
     async function iniciar() {
         await cargarDatos();
 
@@ -211,13 +294,11 @@
             ejecutarCicloVisual();
         }
 
-        // CAMBIAR PATROCINADOR CADA 60 SEGUNDOS
         setInterval(
             ejecutarCicloVisual,
             TIEMPO_CICLO
         );
 
-        // ACTUALIZAR GOOGLE SHEETS CADA 120 SEGUNDOS
         setInterval(
             cargarDatos,
             TIEMPO_ACTUALIZACION
