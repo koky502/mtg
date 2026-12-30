@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Publicidad MTG System - Prototipo 4</title>
+<title>Publicidad MTG System - Prototipo 4 Corregido</title>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
@@ -103,7 +103,7 @@ body {
 
 /* =========================================
    TÍTULO SUPERIOR
-   BLANCO CON CONTORNO AZUL Y RELIEVE
+   BLANCO CON CONTORNO AZUL
    ========================================= */
 
 .titulo-text {
@@ -131,7 +131,8 @@ body {
 
 /* =========================================
    DESCRIPCIÓN PRINCIPAL
-   DORADO CON EFECTO TRIDIMENSIONAL
+   CORRECCIÓN DE ARTEFACTOS
+   RELIEVE 3D SIN DEGRADADO
    ========================================= */
 
 .descripcion-text {
@@ -146,28 +147,28 @@ body {
 
     margin-top: 0;
 
+    /* DORADO SÓLIDO */
     color: #FFD52A;
 
-    background: linear-gradient(
-        180deg,
-        #FFF8B3 0%,
-        #FFE84D 25%,
-        #FFC400 48%,
-        #F18A00 75%,
-        #B94A00 100%
-    );
+    /* ELIMINAR DEGRADADO RECORTADO */
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    -webkit-text-fill-color: #FFD52A;
 
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    /* CONTORNO AZUL */
+    -webkit-text-stroke: 0.5px #123A86;
 
-    -webkit-text-stroke: 0.4px #173C83;
+    /* SOMBRAS ESCALONADAS PARA RELIEVE */
+    text-shadow:
+        1px 1px 0 #F18A00,
+        2px 2px 0 #C46B00,
+        3px 3px 0 #123A86,
+        4px 4px 0 #08265D,
+        5px 6px 5px rgba(0,0,0,0.65);
 
-    filter: drop-shadow(
-        2px 3px 0 #123A86
-    ) drop-shadow(
-        2px 3px 1px rgba(0,0,0,0.75)
-    );
+    /* SIN FILTROS QUE AFECTEN EL TEXTO */
+    filter: none;
 
     overflow-wrap: anywhere;
 }
@@ -254,7 +255,7 @@ body {
     overflow-wrap: anywhere;
 }
 
-/* OCULTAR TEXTOS VACÍOS */
+/* OCULTAR CAMPOS VACÍOS */
 
 .text-block div:empty {
     display: none;
@@ -275,7 +276,7 @@ body {
         >
     </div>
 
-    <!-- TEXTOS PERSONALIZABLES -->
+    <!-- TEXTOS DE GOOGLE SHEETS -->
     <div class="text-block">
 
         <div id="titulo" class="titulo-text"></div>
@@ -439,14 +440,14 @@ function ejecutarCicloVisual() {
 
     container.classList.remove("visible");
 
-    // TEXTOS DE GOOGLE SHEETS
+    // TEXTOS PERSONALIZABLES
 
     titulo.textContent = item.titulo;
     descripcion.textContent = item.descripcion;
     rotulo1.textContent = item.rotulo1;
     rotulo2.textContent = item.rotulo2;
 
-    // MOSTRAR TARJETA
+    // MOSTRAR PUBLICIDAD
 
     function mostrar() {
 
@@ -528,7 +529,7 @@ async function iniciar() {
         TIEMPO_CICLO
     );
 
-    // ACTUALIZACIÓN CADA 120 SEGUNDOS
+    // ACTUALIZAR DATOS CADA 120 SEGUNDOS
 
     setInterval(
         cargarDatos,
