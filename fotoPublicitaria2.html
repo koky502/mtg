@@ -3,123 +3,199 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Publicidad MTG System</title>
+<title>Publicidad Vertical MTG System</title>
 
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
 
-    body {
-        margin: 0;
-        padding: 0;
-        background: transparent;
-        font-family: 'Montserrat', sans-serif;
-        overflow: hidden;
-        -webkit-font-smoothing: antialiased;
-    }
+* {
+    box-sizing: border-box;
+}
 
-    /* CONTENEDOR PRINCIPAL */
-    #widget-container {
-        position: absolute;
-        bottom: 25px;
-        left: 25px;
-        display: flex;
-        align-items: flex-end;
+body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: 'Montserrat', sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
 
-        opacity: 0;
-        transform: translateY(30px) scale(0.9);
+/* CONTENEDOR PRINCIPAL */
+#widget-container {
+    position: absolute;
+    bottom: 25px;
+    left: 25px;
 
-        transition:
-            opacity 0.6s ease,
-            transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 
-        pointer-events: none;
-    }
+    width: 350px;
 
-    #widget-container.visible {
-        opacity: 1;
-        transform: none;
-    }
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
 
-    /* IMAGEN PUBLICITARIA */
-    .photo-frame {
-        position: relative;
-        max-width: 350px;
-        max-height: 250px;
-        flex-shrink: 0;
-        z-index: 2;
-        display: flex;
-        align-items: flex-end;
-    }
+    transition:
+        opacity 0.6s ease,
+        transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
 
-    #logo-patrocinador {
-        display: block;
-        width: auto;
-        height: auto;
-        max-width: 350px;
-        max-height: 250px;
-        object-fit: contain;
-        filter: drop-shadow(0 5px 10px rgba(0,0,0,0.45));
-    }
+    pointer-events: none;
+}
 
-    /* BLOQUE DE INFORMACIÓN */
-    .text-block {
-        position: relative;
-        z-index: 1;
+#widget-container.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
 
-        background: rgba(0, 0, 0, 0.88);
+/* IMAGEN SUPERIOR */
+.photo-frame {
+    width: 100%;
+    max-width: 350px;
+    height: 250px;
 
-        border-top: 2.5px solid #e6ca65;
-        border-bottom: 2.5px solid #e6ca65;
-        border-left: 5px solid #e6ca65;
-        border-right: 5px solid #e6ca65;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
 
-        border-radius: 0 10px 10px 0;
+    position: relative;
+    z-index: 2;
+}
 
-        padding: 12px 28px 12px 24px;
-        margin-left: -5px;
+#logo-patrocinador {
+    display: block;
+    width: auto;
+    height: auto;
 
-        box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+    max-width: 350px;
+    max-height: 250px;
 
-        width: max-content;
-        max-width: 1000px;
-        box-sizing: border-box;
-        overflow-wrap: anywhere;
-    }
+    object-fit: contain;
 
-    /* TÍTULO SUPERIOR */
-    .titulo-text {
-        color: #FFF3B3;
-        font-size: 19px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        line-height: 1.15;
-        margin-bottom: 3px;
-    }
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+}
 
-    /* TEXTO PRINCIPAL */
-    .descripcion-text {
-        color: #E6CA65;
-        font-size: 24px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        line-height: 1.15;
-        margin-bottom: 3px;
-    }
+/* BLOQUE DE TEXTOS */
+.text-block {
+    width: 100%;
+    margin-top: -8px;
 
-    /* RÓTULOS COMPLEMENTARIOS */
-    .detalle-text {
-        color: #FFF3B3;
-        font-size: 17px;
-        font-weight: 700;
-        letter-spacing: 0.3px;
-        line-height: 1.2;
-    }
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 
-    .text-block div:empty {
-        display: none;
-    }
+    position: relative;
+    z-index: 3;
+
+    text-align: center;
+}
+
+/* TÍTULO SUPERIOR */
+.titulo-text {
+    width: 100%;
+
+    color: #FFF3B3;
+    font-size: 19px;
+    font-weight: 900;
+
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+
+    text-shadow:
+        2px 2px 0 #173C83,
+        -2px -2px 0 #173C83,
+        0 3px 6px rgba(0,0,0,0.9);
+
+    overflow-wrap: anywhere;
+}
+
+/* DESCRIPCIÓN PRINCIPAL */
+.descripcion-text {
+    width: 100%;
+
+    color: #F5CE38;
+    font-size: 27px;
+    font-weight: 900;
+
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+    line-height: 1.05;
+
+    margin-top: 3px;
+
+    -webkit-text-stroke: 0.6px #8C3300;
+
+    text-shadow:
+        2px 3px 0 #173C83,
+        0 5px 8px rgba(0,0,0,0.8);
+
+    overflow-wrap: anywhere;
+}
+
+/* CINTA DORADA */
+.rotulo1-text {
+    width: 100%;
+    max-width: 340px;
+
+    background: linear-gradient(
+        180deg,
+        #FFE68A 0%,
+        #E6B52C 55%,
+        #C98A16 100%
+    );
+
+    color: #292015;
+
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.2;
+
+    padding: 6px 12px;
+    margin-top: 7px;
+
+    border-radius: 14px 14px 7px 7px;
+
+    box-shadow:
+        0 3px 0 #8C5C10,
+        0 5px 9px rgba(0,0,0,0.5);
+
+    overflow-wrap: anywhere;
+}
+
+/* CINTA AZUL INFERIOR */
+.rotulo2-text {
+    width: 90%;
+    max-width: 315px;
+
+    background: linear-gradient(
+        180deg,
+        #17468D,
+        #071C45
+    );
+
+    color: #FFFFFF;
+
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+
+    padding: 5px 10px;
+
+    border: 2px solid #E6CA65;
+    border-radius: 20px;
+
+    margin-top: -1px;
+
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+
+    overflow-wrap: anywhere;
+}
+
+/* OCULTAR CAMPOS VACÍOS */
+.text-block div:empty {
+    display: none;
+}
 </style>
 </head>
 
@@ -128,184 +204,184 @@
 <div id="widget-container">
 
     <div class="photo-frame">
-        <img id="logo-patrocinador" alt="Publicidad MTG">
+        <img id="logo-patrocinador" alt="Patrocinador MTG">
     </div>
 
-    <div id="text-block" class="text-block">
+    <div class="text-block">
         <div id="titulo" class="titulo-text"></div>
         <div id="descripcion" class="descripcion-text"></div>
-        <div id="detalle" class="detalle-text"></div>
+        <div id="rotulo1" class="rotulo1-text"></div>
+        <div id="rotulo2" class="rotulo2-text"></div>
     </div>
 
 </div>
 
 <script>
-    // GOOGLE SHEETS ORIGINAL
-    const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTtxIX6cZO_YWTxd2X0ElxK59rl1lCE7bjLzlO21aBzoXZFrMC2Vd3Yin8AolkYFKK0zKPRhA7dF0Rn/pub?output=csv";
 
-    let listaRegistros = [];
-    let indiceActual = 0;
-    let estaMostrando = false;
+// GOOGLE SHEETS ORIGINAL
+const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTtxIX6cZO_YWTxd2X0ElxK59rl1lCE7bjLzlO21aBzoXZFrMC2Vd3Yin8AolkYFKK0zKPRhA7dF0Rn/pub?output=csv";
 
-    // TIEMPOS ORIGINALES
-    const TIEMPO_VISIBLE = 13000;
-    const TIEMPO_CICLO = 60000;
-    const TIEMPO_ACTUALIZACION = 120000;
-    const TIEMPO_TRANSICION = 600;
+let listaRegistros = [];
+let indiceActual = 0;
+let estaMostrando = false;
 
-    // ANALIZADOR CSV
-    function parseCSV(text) {
-        const lines = text.replace(/\r/g, "").split("\n");
-        const result = [];
+// TIEMPOS
+const TIEMPO_VISIBLE = 13000;
+const TIEMPO_CICLO = 60000;
+const TIEMPO_ACTUALIZACION = 120000;
+const TIEMPO_TRANSICION = 600;
 
-        for (let i = 1; i < lines.length; i++) {
-            const line = lines[i].trim();
-            if (!line) continue;
+// LEER CSV
+function parseCSV(text) {
+    const lines = text.replace(/\r/g, "").split("\n");
+    const result = [];
 
-            const campos = line.split(
-                /,(?=(?:(?:[^"]*"){2})*[^"]*$)/
-            );
+    for (let i = 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
 
-            const limpiar = valor => (valor || "")
-                .replace(/^"+|"+$/g, "")
-                .replace(/""/g, '"')
-                .trim();
+        const campos = line.split(
+            /,(?=(?:(?:[^"]*"){2})*[^"]*$)/
+        );
 
-            const titulo = limpiar(campos[0]);
-            const descripcion = limpiar(campos[1]);
-            const rotulo1 = limpiar(campos[2]);
-            const rotulo2 = limpiar(campos[3]);
-            const foto = limpiar(campos[4]);
+        const limpiar = valor => (valor || "")
+            .replace(/^"+|"+$/g, "")
+            .replace(/""/g, '"')
+            .trim();
 
-            if (foto || titulo || descripcion) {
-                result.push({
-                    titulo,
-                    descripcion,
-                    rotulo1,
-                    rotulo2,
-                    foto
-                });
-            }
-        }
+        const titulo = limpiar(campos[0]);
+        const descripcion = limpiar(campos[1]);
+        const rotulo1 = limpiar(campos[2]);
+        const rotulo2 = limpiar(campos[3]);
+        const foto = limpiar(campos[4]);
 
-        return result;
-    }
-
-    // CARGAR INFORMACIÓN
-    async function cargarDatos() {
-        try {
-            const response = await fetch(
-                `${csvUrl}&nocache=${Date.now()}`
-            );
-
-            if (!response.ok) {
-                throw new Error("Error HTTP " + response.status);
-            }
-
-            const dataText = await response.text();
-            const nuevosDatos = parseCSV(dataText);
-
-            if (nuevosDatos.length > 0) {
-                listaRegistros = nuevosDatos;
-                indiceActual %= listaRegistros.length;
-            }
-
-        } catch (error) {
-            console.error("Error cargando datos:", error);
+        if (foto || titulo || descripcion) {
+            result.push({
+                titulo,
+                descripcion,
+                rotulo1,
+                rotulo2,
+                foto
+            });
         }
     }
 
-    // MOSTRAR PUBLICIDAD
-    function ejecutarCicloVisual() {
-        if (listaRegistros.length === 0 || estaMostrando) {
-            return;
+    return result;
+}
+
+// ACTUALIZAR DATOS
+async function cargarDatos() {
+    try {
+        const response = await fetch(
+            `${csvUrl}&nocache=${Date.now()}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Error HTTP " + response.status);
         }
 
-        estaMostrando = true;
+        const dataText = await response.text();
+        const nuevosDatos = parseCSV(dataText);
 
-        const container = document.getElementById("widget-container");
-        const logo = document.getElementById("logo-patrocinador");
-
-        const titulo = document.getElementById("titulo");
-        const descripcion = document.getElementById("descripcion");
-        const detalle = document.getElementById("detalle");
-
-        const item = listaRegistros[indiceActual];
-
-        container.classList.remove("visible");
-
-        // TEXTOS DE GOOGLE SHEETS
-        titulo.textContent = item.titulo;
-        descripcion.textContent = item.descripcion;
-
-        const detalles = [item.rotulo1, item.rotulo2]
-            .filter(Boolean);
-
-        detalle.textContent = detalles.join(" • ");
-
-        // MOSTRAR TARJETA
-        function mostrar() {
-            container.classList.add("visible");
-
-            setTimeout(() => {
-                container.classList.remove("visible");
-            }, TIEMPO_VISIBLE);
-
-            setTimeout(() => {
-                estaMostrando = false;
-            }, TIEMPO_VISIBLE + TIEMPO_TRANSICION);
+        if (nuevosDatos.length > 0) {
+            listaRegistros = nuevosDatos;
+            indiceActual %= listaRegistros.length;
         }
 
-        // CARGAR IMAGEN
-        if (item.foto) {
-            const imagenTemporal = new Image();
+    } catch (error) {
+        console.error("Error cargando datos:", error);
+    }
+}
 
-            imagenTemporal.onload = function() {
-                logo.src = item.foto;
-                logo.style.display = "block";
-                mostrar();
-            };
+// MOSTRAR PATROCINADOR
+function ejecutarCicloVisual() {
+    if (listaRegistros.length === 0 || estaMostrando) {
+        return;
+    }
 
-            imagenTemporal.onerror = function() {
-                logo.removeAttribute("src");
-                logo.style.display = "none";
-                mostrar();
-            };
+    estaMostrando = true;
 
-            imagenTemporal.src = item.foto;
+    const container = document.getElementById("widget-container");
+    const logo = document.getElementById("logo-patrocinador");
 
-        } else {
+    const titulo = document.getElementById("titulo");
+    const descripcion = document.getElementById("descripcion");
+    const rotulo1 = document.getElementById("rotulo1");
+    const rotulo2 = document.getElementById("rotulo2");
+
+    const item = listaRegistros[indiceActual];
+
+    container.classList.remove("visible");
+
+    // TEXTOS PERSONALIZABLES
+    titulo.textContent = item.titulo;
+    descripcion.textContent = item.descripcion;
+    rotulo1.textContent = item.rotulo1;
+    rotulo2.textContent = item.rotulo2;
+
+    function mostrar() {
+        container.classList.add("visible");
+
+        setTimeout(() => {
+            container.classList.remove("visible");
+        }, TIEMPO_VISIBLE);
+
+        setTimeout(() => {
+            estaMostrando = false;
+        }, TIEMPO_VISIBLE + TIEMPO_TRANSICION);
+    }
+
+    // CARGAR IMAGEN
+    if (item.foto) {
+        const imagenTemporal = new Image();
+
+        imagenTemporal.onload = function() {
+            logo.src = item.foto;
+            logo.style.display = "block";
+            mostrar();
+        };
+
+        imagenTemporal.onerror = function() {
             logo.removeAttribute("src");
             logo.style.display = "none";
             mostrar();
-        }
+        };
 
-        // SIGUIENTE REGISTRO
-        indiceActual = (
-            indiceActual + 1
-        ) % listaRegistros.length;
+        imagenTemporal.src = item.foto;
+
+    } else {
+        logo.removeAttribute("src");
+        logo.style.display = "none";
+        mostrar();
     }
 
-    // INICIAR
-    async function iniciar() {
-        await cargarDatos();
+    // SIGUIENTE PATROCINADOR
+    indiceActual = (
+        indiceActual + 1
+    ) % listaRegistros.length;
+}
 
-        if (listaRegistros.length > 0) {
-            ejecutarCicloVisual();
-        }
+// INICIAR
+async function iniciar() {
+    await cargarDatos();
 
-        setInterval(
-            ejecutarCicloVisual,
-            TIEMPO_CICLO
-        );
-
-        setInterval(
-            cargarDatos,
-            TIEMPO_ACTUALIZACION
-        );
+    if (listaRegistros.length > 0) {
+        ejecutarCicloVisual();
     }
 
-    window.addEventListener("load", iniciar);
+    setInterval(
+        ejecutarCicloVisual,
+        TIEMPO_CICLO
+    );
+
+    setInterval(
+        cargarDatos,
+        TIEMPO_ACTUALIZACION
+    );
+}
+
+window.addEventListener("load", iniciar);
+
 </script>
 
 </body>
