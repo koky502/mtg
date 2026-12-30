@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Publicidad MTG System - Prototipo 7</title>
+<title>Publicidad MTG System - Prototipo 7.1</title>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
@@ -21,7 +21,9 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* CONTENEDOR PRINCIPAL */
+/* =========================================
+   CONTENEDOR PRINCIPAL
+   ========================================= */
 
 #widget-container {
     position: absolute;
@@ -49,7 +51,9 @@ body {
     transform: translateY(0) scale(1);
 }
 
-/* FOTOGRAFÍA */
+/* =========================================
+   FOTOGRAFÍA
+   ========================================= */
 
 .photo-frame {
     width: 100%;
@@ -78,7 +82,9 @@ body {
     );
 }
 
-/* BLOQUE DE TEXTOS */
+/* =========================================
+   BLOQUE DE TEXTOS COMPACTO
+   ========================================= */
 
 .text-block {
     width: 100%;
@@ -94,7 +100,9 @@ body {
     text-align: center;
 }
 
-/* CONTENEDORES SVG */
+/* =========================================
+   TEXTOS SVG
+   ========================================= */
 
 .svg-texto {
     width: 100%;
@@ -102,16 +110,22 @@ body {
     overflow: visible;
 }
 
+/* TÍTULO MÁS COMPACTO */
+
 #svg-titulo {
-    height: 31px;
+    height: 26px;
 }
+
+/* DESCRIPCIÓN MÁS CERCA DEL TÍTULO */
 
 #svg-descripcion {
-    height: 39px;
-    margin-top: -1px;
+    height: 32px;
+    margin-top: -5px;
 }
 
-/* CINTA DORADA */
+/* =========================================
+   CINTA DORADA
+   ========================================= */
 
 .rotulo1-text {
     width: 97%;
@@ -133,7 +147,8 @@ body {
     line-height: 1.15;
 
     padding: 6px 10px;
-    margin-top: 5px;
+
+    margin-top: 0;
 
     border-radius: 16px 16px 9px 9px;
     border-top: 1px solid #FFF5BD;
@@ -149,7 +164,9 @@ body {
     overflow-wrap: anywhere;
 }
 
-/* CINTA AZUL */
+/* =========================================
+   CINTA AZUL
+   ========================================= */
 
 .rotulo2-text {
     width: 90%;
@@ -174,7 +191,7 @@ body {
     border: 2px solid #E6CA65;
     border-radius: 20px;
 
-    margin-top: -2px;
+    margin-top: -4px;
 
     text-shadow:
         0 1px 1px rgba(0,0,0,0.8);
@@ -214,7 +231,7 @@ body {
         <svg
             id="svg-titulo"
             class="svg-texto"
-            viewBox="0 0 350 31"
+            viewBox="0 0 350 26"
             xmlns="http://www.w3.org/2000/svg"
         >
             <defs>
@@ -248,7 +265,7 @@ body {
             <text
                 id="texto-titulo"
                 x="175"
-                y="24"
+                y="21"
                 text-anchor="middle"
                 font-family="Montserrat, sans-serif"
                 font-size="22"
@@ -266,7 +283,7 @@ body {
         <svg
             id="svg-descripcion"
             class="svg-texto"
-            viewBox="0 0 350 39"
+            viewBox="0 0 350 32"
             xmlns="http://www.w3.org/2000/svg"
         >
             <defs>
@@ -315,7 +332,7 @@ body {
             <text
                 id="texto-descripcion"
                 x="175"
-                y="29"
+                y="25"
                 text-anchor="middle"
                 font-family="Montserrat, sans-serif"
                 font-size="27"
@@ -339,7 +356,9 @@ body {
 
 <script>
 
+// =========================================
 // GOOGLE SHEETS ORIGINAL
+// =========================================
 
 const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTtxIX6cZO_YWTxd2X0ElxK59rl1lCE7bjLzlO21aBzoXZFrMC2Vd3Yin8AolkYFKK0zKPRhA7dF0Rn/pub?output=csv";
 
@@ -347,14 +366,18 @@ let listaRegistros = [];
 let indiceActual = 0;
 let estaMostrando = false;
 
+// =========================================
 // TIEMPOS ORIGINALES
+// =========================================
 
 const TIEMPO_VISIBLE = 13000;
 const TIEMPO_CICLO = 60000;
 const TIEMPO_ACTUALIZACION = 120000;
 const TIEMPO_TRANSICION = 600;
 
+// =========================================
 // LEER CSV
+// =========================================
 
 function parseCSV(text) {
 
@@ -396,7 +419,9 @@ function parseCSV(text) {
     return result;
 }
 
+// =========================================
 // ACTUALIZAR GOOGLE SHEETS
+// =========================================
 
 async function cargarDatos() {
 
@@ -429,7 +454,9 @@ async function cargarDatos() {
     }
 }
 
+// =========================================
 // AJUSTAR TEXTO SVG AUTOMÁTICAMENTE
+// =========================================
 
 function actualizarTextoSVG(id, texto, tamanoBase, tamanoMinimo) {
 
@@ -442,7 +469,6 @@ function actualizarTextoSVG(id, texto, tamanoBase, tamanoMinimo) {
 
     elemento.setAttribute("font-size", tamano);
 
-    // Anchura disponible con márgenes
     const anchoMaximo = 330;
 
     while (
@@ -453,8 +479,8 @@ function actualizarTextoSVG(id, texto, tamanoBase, tamanoMinimo) {
         elemento.setAttribute("font-size", tamano);
     }
 
-    // Si sigue siendo largo, ajustar horizontalmente
     if (elemento.getComputedTextLength() > anchoMaximo) {
+
         elemento.setAttribute(
             "textLength",
             anchoMaximo
@@ -464,13 +490,17 @@ function actualizarTextoSVG(id, texto, tamanoBase, tamanoMinimo) {
             "lengthAdjust",
             "spacingAndGlyphs"
         );
+
     } else {
+
         elemento.removeAttribute("textLength");
         elemento.removeAttribute("lengthAdjust");
     }
 }
 
+// =========================================
 // MOSTRAR PATROCINADOR
+// =========================================
 
 function ejecutarCicloVisual() {
 
@@ -573,7 +603,9 @@ function ejecutarCicloVisual() {
     ) % listaRegistros.length;
 }
 
-// INICIAR
+// =========================================
+// INICIAR SISTEMA
+// =========================================
 
 async function iniciar() {
 
