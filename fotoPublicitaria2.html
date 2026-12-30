@@ -258,3 +258,379 @@ body {
                     </feComponentTransfer>
                     <feMerge>
                         <feMergeNode/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+
+            <text
+                id="texto-titulo"
+                x="175"
+                y="21"
+                text-anchor="middle"
+                font-family="Montserrat, sans-serif"
+                font-size="22"
+                font-weight="900"
+                fill="#FFFFFF"
+                stroke="#123A86"
+                stroke-width="3"
+                stroke-linejoin="round"
+                paint-order="stroke fill"
+                filter="url(#sombra-titulo)"
+            ></text>
+        </svg>
+
+        <!-- DESCRIPCIÓN SVG -->
+        <svg
+            id="svg-descripcion"
+            class="svg-texto"
+            viewBox="0 0 350 32"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <defs>
+                <linearGradient
+                    id="degradado-dorado"
+                    x1="0%" y1="0%"
+                    x2="0%" y2="100%"
+                >
+                    <stop offset="0%"
+                          stop-color="#FFF3A0"/>
+                    <stop offset="28%"
+                          stop-color="#FFE84D"/>
+                    <stop offset="55%"
+                          stop-color="#FFD52A"/>
+                    <stop offset="100%"
+                          stop-color="#E6A000"/>
+                </linearGradient>
+
+                <filter id="sombra-descripcion"
+                        x="-20%" y="-30%"
+                        width="140%" height="170%">
+                    <feGaussianBlur
+                        in="SourceAlpha"
+                        stdDeviation="1.2"
+                        result="blur"
+                    />
+                    <feOffset
+                        in="blur"
+                        dx="2"
+                        dy="3"
+                        result="offset"
+                    />
+                    <feComponentTransfer in="offset">
+                        <feFuncA
+                            type="linear"
+                            slope="0.55"
+                        />
+                    </feComponentTransfer>
+                    <feMerge>
+                        <feMergeNode/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+
+            <text
+                id="texto-descripcion"
+                x="175"
+                y="25"
+                text-anchor="middle"
+                font-family="Montserrat, sans-serif"
+                font-size="27"
+                font-weight="900"
+                fill="url(#degradado-dorado)"
+                stroke="#123A86"
+                stroke-width="3"
+                stroke-linejoin="round"
+                paint-order="stroke fill"
+                filter="url(#sombra-descripcion)"
+            ></text>
+        </svg>
+
+        <!-- CINTAS -->
+        <div id="rotulo1" class="rotulo1-text"></div>
+        <div id="rotulo2" class="rotulo2-text"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+// =========================================
+// GOOGLE SHEETS ORIGINAL
+// =========================================
+
+const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTtxIX6cZO_YWTxd2X0ElxK59rl1lCE7bjLzlO21aBzoXZFrMC2Vd3Yin8AolkYFKK0zKPRhA7dF0Rn/pub?output=csv";
+
+let listaRegistros = [];
+let indiceActual = 0;
+let estaMostrando = false;
+
+// =========================================
+// TIEMPOS ORIGINALES
+// =========================================
+
+const TIEMPO_VISIBLE = 13000;
+const TIEMPO_CICLO = 60000;
+const TIEMPO_ACTUALIZACION = 120000;
+const TIEMPO_TRANSICION = 600;
+
+// =========================================
+// LEER CSV
+// =========================================
+
+function parseCSV(text) {
+
+    const lines = text.replace(/\r/g, "").split("\n");
+    const result = [];
+
+    for (let i = 1; i < lines.length; i++) {
+
+        const line = lines[i].trim();
+        if (!line) continue;
+
+        const campos = line.split(
+            /,(?=(?:(?:[^"]*"){2})*[^"]*$)/
+        );
+
+        const limpiar = valor => (valor || "")
+            .replace(/^"+|"+$/g, "")
+            .replace(/""/g, '"')
+            .trim();
+
+        const titulo = limpiar(campos[0]);
+        const descripcion = limpiar(campos[1]);
+        const rotulo1 = limpiar(campos[2]);
+        const rotulo2 = limpiar(campos[3]);
+        const foto = limpiar(campos[4]);
+
+        if (foto || titulo || descripcion) {
+
+            result.push({
+                titulo,
+                descripcion,
+                rotulo1,
+                rotulo2,
+                foto
+            });
+        }
+    }
+
+    return result;
+}
+
+// =========================================
+// ACTUALIZAR GOOGLE SHEETS
+// =========================================
+
+async function cargarDatos() {
+
+    try {
+
+        const response = await fetch(
+            `${csvUrl}&nocache=${Date.now()}`
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "Error HTTP " + response.status
+            );
+        }
+
+        const dataText = await response.text();
+        const nuevosDatos = parseCSV(dataText);
+
+        if (nuevosDatos.length > 0) {
+            listaRegistros = nuevosDatos;
+            indiceActual %= listaRegistros.length;
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Error cargando datos:",
+            error
+        );
+    }
+}
+
+// =========================================
+// AJUSTAR TEXTO SVG AUTOMÁTICAMENTE
+// =========================================
+
+function actualizarTextoSVG(id, texto, tamanoBase, tamanoMinimo) {
+
+    const elemento = document.getElementById(id);
+    const contenido = texto || "";
+
+    elemento.textContent = contenido.toUpperCase();
+
+    let tamano = tamanoBase;
+
+    elemento.setAttribute("font-size", tamano);
+
+    // AJUSTE: MAYOR MARGEN LATERAL
+    const anchoMaximo = 310;
+
+    while (
+        elemento.getComputedTextLength() > anchoMaximo &&
+        tamano > tamanoMinimo
+    ) {
+        tamano -= 1;
+        elemento.setAttribute("font-size", tamano);
+    }
+
+    if (elemento.getComputedTextLength() > anchoMaximo) {
+
+        elemento.setAttribute(
+            "textLength",
+            anchoMaximo
+        );
+
+        elemento.setAttribute(
+            "lengthAdjust",
+            "spacingAndGlyphs"
+        );
+
+    } else {
+
+        elemento.removeAttribute("textLength");
+        elemento.removeAttribute("lengthAdjust");
+    }
+}
+
+// =========================================
+// MOSTRAR PATROCINADOR
+// =========================================
+
+function ejecutarCicloVisual() {
+
+    if (
+        listaRegistros.length === 0 ||
+        estaMostrando
+    ) {
+        return;
+    }
+
+    estaMostrando = true;
+
+    const container = document.getElementById(
+        "widget-container"
+    );
+
+    const logo = document.getElementById(
+        "logo-patrocinador"
+    );
+
+    const rotulo1 = document.getElementById(
+        "rotulo1"
+    );
+
+    const rotulo2 = document.getElementById(
+        "rotulo2"
+    );
+
+    const item = listaRegistros[indiceActual];
+
+    container.classList.remove("visible");
+
+    // TEXTOS SVG
+
+    actualizarTextoSVG(
+        "texto-titulo",
+        item.titulo,
+        22,
+        16
+    );
+
+    actualizarTextoSVG(
+        "texto-descripcion",
+        item.descripcion,
+        27,
+        18
+    );
+
+    // CINTAS
+
+    rotulo1.textContent = item.rotulo1;
+    rotulo2.textContent = item.rotulo2;
+
+    // MOSTRAR
+
+    function mostrar() {
+
+        container.classList.add("visible");
+
+        setTimeout(() => {
+            container.classList.remove("visible");
+        }, TIEMPO_VISIBLE);
+
+        setTimeout(() => {
+            estaMostrando = false;
+        }, TIEMPO_VISIBLE + TIEMPO_TRANSICION);
+    }
+
+    // CARGAR IMAGEN
+
+    if (item.foto) {
+
+        const imagenTemporal = new Image();
+
+        imagenTemporal.onload = function() {
+            logo.src = item.foto;
+            logo.style.display = "block";
+            mostrar();
+        };
+
+        imagenTemporal.onerror = function() {
+            logo.removeAttribute("src");
+            logo.style.display = "none";
+            mostrar();
+        };
+
+        imagenTemporal.src = item.foto;
+
+    } else {
+
+        logo.removeAttribute("src");
+        logo.style.display = "none";
+        mostrar();
+    }
+
+    // SIGUIENTE PATROCINADOR
+
+    indiceActual = (
+        indiceActual + 1
+    ) % listaRegistros.length;
+}
+
+// =========================================
+// INICIAR SISTEMA
+// =========================================
+
+async function iniciar() {
+
+    await cargarDatos();
+
+    if (listaRegistros.length > 0) {
+        ejecutarCicloVisual();
+    }
+
+    setInterval(
+        ejecutarCicloVisual,
+        TIEMPO_CICLO
+    );
+
+    setInterval(
+        cargarDatos,
+        TIEMPO_ACTUALIZACION
+    );
+}
+
+window.addEventListener("load", iniciar);
+
+</script>
+
+</body>
+</html>
